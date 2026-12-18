@@ -33,6 +33,10 @@ await page.waitForSelector('tbody td.tag');
 check(await page.locator('tbody tr').count() >= 4, 'repo view shows tags');
 await page.screenshot({ path: 'out/repo.png' });
 
+await page.click('.copy-tag[data-copy="1.0"]');
+check((await page.locator('.toast.ok').last().textContent()) === 'Copied: 1.0', 'copy tag button copies only the tag');
+check(await page.locator('.kv').count() === 0, 'copy tag button does not open details');
+
 await page.click('a[data-details="1.0"]');
 await page.waitForSelector('.kv');
 check(await page.locator('[data-copy-pre]').count() >= 2, 'details has raw JSON copy buttons');
@@ -50,7 +54,7 @@ if (await page.locator('input[data-tag="old"]').count()) {
   await page.check('input[data-tag="old"]');
   await page.click('#btn-delete');
   await page.click('#confirm-delete');
-  await page.waitForSelector('.toast.ok');
+  await page.waitForSelector('.toast.ok:has-text("Deleted")');
   await page.waitForSelector('tbody td.tag');
   check(await page.locator('a[data-details="old"]').count() === 0, 'delete removes the tag');
 }

@@ -420,20 +420,21 @@ function renderRepo() {
       const arrow = state.sort.key === key ? `<span class="arrow">${state.sort.dir > 0 ? '▲' : '▼'}</span>` : '';
       return `<th class="sortable ${cls}" data-sort="${key}">${label} ${arrow}</th>`;
     };
+    const copyTag = (tag) => `<button class="icon-btn copy-tag" data-copy="${esc(tag)}" title="Copy tag">${icon('copy')}</button>`;
     const rows = list.map((t) => {
       const sel = state.selected.has(t.tag);
       const d = parseDate(t.created);
       if (t.error) {
         return `<tr class="has-error ${sel ? 'selected' : ''}">
           <td class="cb">${canDelete ? `<input type="checkbox" data-tag="${esc(t.tag)}" ${sel ? 'checked' : ''}>` : ''}</td>
-          <td class="tag">${esc(t.tag)}</td>
+          <td class="tag">${esc(t.tag)}${copyTag(t.tag)}</td>
           <td colspan="4"><span class="badge err">error</span> ${esc(t.error)}</td><td></td></tr>`;
       }
       const shared = digestCount[t.digest] > 1
         ? `<span class="badge" title="${digestCount[t.digest]} tags point to this image">×${digestCount[t.digest]}</span>` : '';
       return `<tr class="${sel ? 'selected' : ''}">
         <td class="cb">${canDelete ? `<input type="checkbox" data-tag="${esc(t.tag)}" ${sel ? 'checked' : ''}>` : ''}</td>
-        <td class="tag"><a href="#" data-details="${esc(t.tag)}">${highlight(t.tag, state.tagFilter.trim().split(/\s+/))}</a></td>
+        <td class="tag"><a href="#" data-details="${esc(t.tag)}">${highlight(t.tag, state.tagFilter.trim().split(/\s+/))}</a>${copyTag(t.tag)}</td>
         <td title="${esc(fmtDate(d))}">${esc(relTime(d))}<div class="sub hide-sm">${esc(d ? d.toISOString().slice(0, 16).replace('T', ' ') : '')}</div></td>
         <td class="num">${esc(humanSize(t.size))}</td>
         <td class="hide-sm"><div class="platforms">${(t.platforms || []).map((p) => `<span class="chip">${esc(p)}</span>`).join('')}</div></td>
